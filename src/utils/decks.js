@@ -115,9 +115,10 @@ export async function migrateLocalDecks(userId) {
 
 export async function getSharedDeck(id) {
   requireCloud();
-  const { data, error } = await supabase.from('decks').select('*').eq('id', id).eq('is_public', true).single();
+  const { data, error } = await supabase.rpc('get_shared_deck', { deck_id: id });
   if (error) throw error;
-  return fromRow(data);
+  if (!data) throw new Error('Shared deck not found.');
+  return { ...fromRow(data), ownerProfile: data.owner_profile || null };
 }
 
 export async function copySharedDeck(deck, userId, owner) {

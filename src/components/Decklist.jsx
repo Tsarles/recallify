@@ -233,6 +233,9 @@ function EditModal({ deck, onClose, onSave }) {
     options: ['A', 'B', 'C', 'D'].map((id) => ({ id, text: '' })),
     answerId: 'A',
   }]);
+  const addIdentification = () => setCards((current) => [...current, {
+    type: 'identification', question: 'New identification question?', options: [], answerId: '', tag: '',
+  }]);
 
   const handleClose = () => {
     gsap.to(cardRef.current, { opacity: 0, scale: 0.88, y: 12, duration: 0.18, ease: 'power2.in' });
@@ -277,6 +280,7 @@ function EditModal({ deck, onClose, onSave }) {
               <section className="question-editor" key={`${cardIndex}-${card.type}`}>
                 <div className="question-editor-heading"><label className="settings-label">Question {cardIndex + 1}</label><button type="button" className="question-remove" onClick={() => removeCard(cardIndex)}><i className="bx bx-trash" /> Remove</button></div>
                 <textarea className="sketch-textarea" rows={2} value={card.question} onChange={(event) => updateCard(cardIndex, { question: event.target.value })} />
+                <label className="correct-answer-field">Card tag (optional)<input className="sketch-input" maxLength={40} value={card.tag || ''} onChange={(event) => updateCard(cardIndex, { tag: event.target.value })} placeholder="e.g. Cell biology" /></label>
                 {card.type === 'multiple-choice' ? (
                   <>
                     <div className="option-editor-grid">
@@ -292,6 +296,7 @@ function EditModal({ deck, onClose, onSave }) {
               </section>
             ))}
             <button type="button" className="btn-sketch" onClick={addQuestion}><i className="bx bx-plus" /> Add Question</button>
+            <button type="button" className="btn-sketch" onClick={addIdentification}><i className="bx bx-pencil" /> Add Identification</button>
           </div>
         </div>
 

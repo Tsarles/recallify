@@ -4,6 +4,7 @@ import QuizCard    from '../components/QuizCard';
 import ScoreBoard  from '../components/ScoreBoard';
 import RevealButton from '../components/RevealButton';
 import { saveQuizResult } from '../utils/decks';
+import { shuffleCopy } from '../utils/shuffle';
 
 /**
  * Active quiz engine.
@@ -13,12 +14,12 @@ import { saveQuizResult } from '../utils/decks';
 export default function QuizEngine({ deck, userId, mode = 'quiz', onFinish, onBack }) {
   const timerSeconds = deck.timerSeconds || 20;
 
-  const cards = mode === 'review'
-    ? deck.cards.filter((c, i) => {
-        const last = deck.history?.[deck.history.length - 1];
-        return last?.wrongIds?.includes(i);
-      })
-    : deck.cards;
+  const [cards, setCards] = useState(() => {
+    const indexed = deck.cards.map((card, originalIndex) => ({ card, originalIndex }));
+    if (mode !== 'review') return indexed;
+    const last = deck.history?.[deck.history.length - 1];
+    return indexed.filter(({ originalIndex }) => last?.wrongIds?.includes(originalIndex));
+  });
 
   const [index,    setIndex]    = useState(0);
   const [score,    setScore]    = useState(0);
@@ -28,8 +29,10 @@ export default function QuizEngine({ deck, userId, mode = 'quiz', onFinish, onBa
   const [revealed, setRevealed] = useState(false);
   const [expired,  setExpired]  = useState(false);
   const [timeTaken, setTimeTaken] = useState(null);
+  const [saveError, setSaveError] = useState(false);
   const startTime = useRef(null);
   const resultSaved = useRef(false);
+  const resultSavePromise = useRef(null);
   const toolbarRef = useRef(null);
 
   useEffect(() => {
@@ -49,7 +52,9 @@ export default function QuizEngine({ deck, userId, mode = 'quiz', onFinish, onBa
     const elapsed = Math.round((Date.now() - startTime.current) / 1000);
     resultSaved.current = true;
     setTimeTaken(elapsed);
-    saveQuizResult(deck, { score, total: cards.length, wrongIds, timeTaken: elapsed }, userId);
+    resultSavePromise.current = saveQuizResult(deck, { score, total: cards.length, wrongIds, timeTaken: elapsed }, userId)
+      .then(() => true)
+      .catch(() => { setSaveError(true); return false; });
   }, [cards.length, deck, done, score, userId, wrongIds]);
 
   if (cards.length === 0) {
@@ -66,7 +71,7 @@ export default function QuizEngine({ deck, userId, mode = 'quiz', onFinish, onBa
     );
   }
 
-  const current = cards[index];
+  const current = cards[index]?.card;
   const advance = (isCorrect, cardIndex) => {
     setRevealed(false);
     setExpired(false);
@@ -74,7 +79,7 @@ export default function QuizEngine({ deck, userId, mode = 'quiz', onFinish, onBa
       setScore((s) => s + 1);
     } else {
       setWrong((w) => w + 1);
-      setWrongIds((ids) => [...ids, cardIndex]);
+      setWrongIds((ids) => [...ids, cards[cardIndex].originalIndex]);
     }
     setIndex((i) => i + 1);
   };
@@ -106,9 +111,11 @@ export default function QuizEngine({ deck, userId, mode = 'quiz', onFinish, onBa
       setWrongIds([]); setReveals(3); setRevealed(false); setExpired(false);
       startTime.current = Date.now();
       resultSaved.current = false;
+      resultSavePromise.current = null;
+      setSaveError(false);
       setTimeTaken(null);
       // Note: cards are already shuffled from before, reshuffle for next round
-      cards.sort(() => Math.random() - 0.5);
+      setCards((currentCards) => shuffleCopy(currentCards));
     };
 
     return (
@@ -143,18 +150,19 @@ export default function QuizEngine({ deck, userId, mode = 'quiz', onFinish, onBa
             {wrongIds.map((wi) => (
               <div key={wi} className="wrong-item">
                 <span className="wrong-num">{wi + 1}</span>
-                <span>{cards[wi]?.question}</span>
+                <span>{deck.cards[wi]?.question}</span>
               </div>
             ))}
           </div>
         )}
 
         <div className="results-actions">
+          {saveError && <p role="alert">Your result could not be saved. Check your connection before reviewing missed cards.</p>}
           <button id="btn-restart" className="btn-sketch primary" onClick={handleRetry}>
             <i className="bx bx-shuffle" /> Shuffle & Retry
           </button>
           {wrongIds.length > 0 && (
-            <button id="btn-review-wrong" className="btn-sketch" onClick={() => onFinish('review')}>
+            <button id="btn-review-wrong" className="btn-sketch" disabled={saveError} onClick={async () => { if (await resultSavePromise.current) onFinish('review'); }}>
               <i className="bx bx-history" /> Review Wrong Only
             </button>
           )}

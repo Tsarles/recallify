@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import gsap from 'gsap';
 import Timer from './Timer';
 import { shuffleCopy } from '../utils/shuffle';
+import { matchesIdentificationAnswer } from '../utils/identification';
 
 const OPTION_COLORS = ['var(--blue-bg)', 'var(--yellow-bg)', 'var(--green-bg)', 'var(--pink-bg)'];
 const OPTION_BORDERS = ['var(--blue)', 'var(--yellow)', 'var(--green)', 'var(--pink)'];
@@ -18,6 +19,8 @@ export default function QuizCard({
 }) {
   const [chosen, setChosen] = useState(null);
   const [locked, setLocked] = useState(false);
+  const [typedAnswer, setTypedAnswer] = useState('');
+  const [hintShown, setHintShown] = useState(false);
   const [options] = useState(() => shuffleCopy(data.options || []));
   const cardRef = useRef(null);
 
@@ -41,6 +44,11 @@ export default function QuizCard({
     if (optId === chosen && optId !== data.answerId) return 'wrong';
     return 'default';
   };
+  const checkIdentification = (event) => {
+    event.preventDefault();
+    if (!typedAnswer.trim() || locked) return;
+    handleChoose(matchesIdentificationAnswer(typedAnswer, data.answerId) ? data.answerId : null);
+  };
 
   // Identification card
   if (data.type === 'identification') {
@@ -48,9 +56,7 @@ export default function QuizCard({
       <div ref={cardRef} className="quiz-card sketch-card ident-card" style={{ animation: 'bounceIn 0.35s ease both' }}>
         <div className="card-meta">
           <span className="card-counter">{cardIndex + 1} / {totalCards}</span>
-          <span className="card-type-badge">
-            <i className="bx bx-pencil" /> Identification
-          </span>
+          <span className="card-type-badge"><i className="bx bx-pencil" /> {data.tag || 'Identification'}</span>
         </div>
 
         <Timer key={cardIndex} seconds={timerSeconds} onExpire={onExpire} running={!locked} />
@@ -58,16 +64,21 @@ export default function QuizCard({
         <div className="ident-question">
           <p className="question-text">{data.question}</p>
         </div>
+        {!locked && !revealed && <form className="ident-entry" onSubmit={checkIdentification}>
+          <label htmlFor="ident-answer-input">Type your answer</label>
+          <input id="ident-answer-input" className="sketch-input" value={typedAnswer} onChange={(event) => setTypedAnswer(event.target.value)} autoComplete="off" />
+          <div className="ident-actions"><button className="btn-sketch primary" type="submit" disabled={!typedAnswer.trim()}>Check answer</button><button className="btn-sketch" type="button" onClick={() => setHintShown(true)} disabled={hintShown}>Show hint</button></div>
+          {hintShown && <small role="status">Starts with: {String(data.answerId || '').trim().slice(0, 1)}</small>}
+        </form>}
         {(locked || revealed) && (
           <div className="ident-answer">
             <i className="bx bx-check-circle" /> {data.answerId}
           </div>
         )}
-        {!locked && (
-          <button id="btn-ident-know" className="btn-sketch success" onClick={() => handleChoose(data.answerId)}>
-            <i className="bx bx-check" /> I know this!
-          </button>
-        )}
+        {!locked && <div className="ident-actions">
+          <button id="btn-ident-know" className="btn-sketch success" onClick={() => handleChoose(data.answerId)}><i className="bx bx-check" /> {revealed ? 'I knew it' : 'I know this!'}</button>
+          {revealed && <button className="btn-sketch" onClick={() => handleChoose(null)}>Study again</button>}
+        </div>}
         <CardStyles />
       </div>
     );
@@ -78,9 +89,7 @@ export default function QuizCard({
     <div ref={cardRef} className="quiz-card sketch-card" style={{ animation: 'bounceIn 0.35s ease both' }}>
       <div className="card-meta">
         <span className="card-counter">{cardIndex + 1} / {totalCards}</span>
-        <span className="card-type-badge">
-          <i className="bx bx-list-check" /> Multiple Choice
-        </span>
+        <span className="card-type-badge"><i className="bx bx-list-check" /> {data.tag || 'Multiple Choice'}</span>
       </div>
 
       <Timer key={cardIndex} seconds={timerSeconds} onExpire={onExpire} running={!locked} />
@@ -228,6 +237,15 @@ function CardStyles() {
 
       /* Identification card */
       .ident-card { text-align: center; align-items: center; }
+      .ident-entry { display:grid; gap:10px; width:min(440px,100%); text-align:left; }
+      .ident-actions { display:flex; flex-wrap:wrap; gap:8px; }
+      .ident-entry small { color:var(--ink-faded); }
+      .ident-entry small, .card-type-badge { overflow-wrap:anywhere; }
+      @media (prefers-reduced-motion: no-preference) {
+        .ident-entry small { animation: bounceIn .25s ease both; }
+        .ident-actions .btn-sketch { transition: transform .18s ease, box-shadow .18s ease; }
+        .ident-actions .btn-sketch:hover { transform: translateY(-2px); }
+      }
       .ident-question { width: 100%; }
       .ident-answer {
         font-family: var(--font-display);

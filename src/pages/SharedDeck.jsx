@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { copySharedDeck, getSharedDeck } from '../utils/decks';
-import { getPublicProfile } from '../utils/profiles';
 import ProfileAvatar from '../components/ProfileAvatar';
 
 export default function SharedDeck({ deckId, user, onBack, onStudy, onAccount, onToast }) {
@@ -12,9 +11,8 @@ export default function SharedDeck({ deckId, user, onBack, onStudy, onAccount, o
   useEffect(() => {
     let active = true;
     getSharedDeck(deckId)
-      .then(async (nextDeck) => {
-        const nextOwner = await getPublicProfile(nextDeck.ownerId);
-        if (active) { setDeck(nextDeck); setOwner(nextOwner); }
+      .then((nextDeck) => {
+        if (active) { setDeck(nextDeck); setOwner(nextDeck.ownerProfile); }
       })
       .catch(() => active && setError('This deck is unavailable or no longer shared.'));
     return () => { active = false; };
