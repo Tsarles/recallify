@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import gsap from 'gsap';
 import Timer from './Timer';
 import { shuffleCopy } from '../utils/shuffle';
-import { matchesIdentificationAnswer } from '../utils/identification';
+import { matchesIdentificationAnswer, identificationFeedback } from '../utils/identification';
 
 const OPTION_COLORS = ['var(--blue-bg)', 'var(--yellow-bg)', 'var(--green-bg)', 'var(--pink-bg)'];
 const OPTION_BORDERS = ['var(--blue)', 'var(--yellow)', 'var(--green)', 'var(--pink)'];
@@ -22,6 +22,7 @@ export default function QuizCard({
   const [typedAnswer, setTypedAnswer] = useState('');
   const [hintShown, setHintShown] = useState(false);
   const [options] = useState(() => shuffleCopy(data.options || []));
+  const identFeedback = identificationFeedback(chosen, data.answerId, locked, revealed);
   const cardRef = useRef(null);
 
   const handleChoose = (optId) => {
@@ -64,6 +65,7 @@ export default function QuizCard({
         <div className="ident-question">
           <p className="question-text">{data.question}</p>
         </div>
+        <details className="ident-guide"><summary><i className="bx bx-help-circle" /> How to answer</summary><p>Type an answer and choose Check answer. Show hint gives the first letter. Reveal Answer shows the solution; then mark whether you knew it.</p></details>
         {!locked && !revealed && <form className="ident-entry" onSubmit={checkIdentification}>
           <label htmlFor="ident-answer-input">Type your answer</label>
           <input id="ident-answer-input" className="sketch-input" value={typedAnswer} onChange={(event) => setTypedAnswer(event.target.value)} autoComplete="off" />
@@ -71,13 +73,14 @@ export default function QuizCard({
           {hintShown && <small role="status">Starts with: {String(data.answerId || '').trim().slice(0, 1)}</small>}
         </form>}
         {(locked || revealed) && (
-          <div className="ident-answer">
-            <i className="bx bx-check-circle" /> {data.answerId}
+          <div className={`ident-answer ${identFeedback === 'wrong' ? 'ident-answer--wrong' : identFeedback === 'revealed' ? 'ident-answer--revealed' : ''}`} role="status">
+            <i className={`bx ${identFeedback === 'wrong' ? 'bx-x-circle' : identFeedback === 'revealed' ? 'bx-show' : 'bx-check-circle'}`} />
+            {identFeedback === 'correct' ? 'Correct!' : identFeedback === 'wrong' ? 'Not quite.' : 'Answer:'} {data.answerId}
           </div>
         )}
-        {!locked && <div className="ident-actions">
-          <button id="btn-ident-know" className="btn-sketch success" onClick={() => handleChoose(data.answerId)}><i className="bx bx-check" /> {revealed ? 'I knew it' : 'I know this!'}</button>
-          {revealed && <button className="btn-sketch" onClick={() => handleChoose(null)}>Study again</button>}
+        {!locked && revealed && <div className="ident-actions">
+          <button id="btn-ident-know" className="btn-sketch success" onClick={() => handleChoose(data.answerId)}><i className="bx bx-check" /> I knew it</button>
+          <button className="btn-sketch" onClick={() => handleChoose(null)}>Study again</button>
         </div>}
         <CardStyles />
       </div>
@@ -238,6 +241,9 @@ function CardStyles() {
       /* Identification card */
       .ident-card { text-align: center; align-items: center; }
       .ident-entry { display:grid; gap:10px; width:min(440px,100%); text-align:left; }
+      .ident-guide { width:min(440px,100%); text-align:left; font-size:.84rem; color:var(--ink-light); }
+      .ident-guide summary { cursor:pointer; color:var(--purple); font-weight:700; }
+      .ident-guide p { margin-top:7px; line-height:1.45; }
       .ident-actions { display:flex; flex-wrap:wrap; gap:8px; }
       .ident-entry small { color:var(--ink-faded); }
       .ident-entry small, .card-type-badge { overflow-wrap:anywhere; }
@@ -261,6 +267,8 @@ function CardStyles() {
         gap: 8px;
         animation: bounceIn 0.3s ease;
       }
+      .ident-answer--wrong { color:var(--wrong); background:var(--wrong-bg); border-color:var(--wrong); }
+      .ident-answer--revealed { color:var(--ink-light); background:var(--paper); border-color:var(--border); }
     `}</style>
   );
 }

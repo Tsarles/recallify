@@ -134,8 +134,8 @@ export default function Landing({ onGetStarted }) {
 
           {/* Desc */}
           <p className="hero-desc hero-anim-2">
-            Ask ChatGPT to generate a quiz, paste it here, and Recallify turns it into
-            an interactive deck — with timers, scoring & review. <strong>Up to 7 decks. Always free.</strong>
+            Paste questions from your notes or an AI tool. Recallify makes a timed deck
+            you can score and review. <strong>Keep up to 7 decks for free.</strong>
           </p>
 
           {/* Stats row - hearts + visitors */}
@@ -188,14 +188,14 @@ export default function Landing({ onGetStarted }) {
       <section className="lnd-section lnd-steps" ref={stepsRef}>
         <div className="lnd-section-inner">
           <div className="section-eyebrow">
-            <i className="bx bx-info-circle" /> Simple 3-step process
+            <i className="bx bx-info-circle" /> From notes to practice
           </div>
-          <h2 className="section-title">How it works</h2>
+          <h2 className="section-title">Make a quiz from your notes</h2>
           <div className="steps-row">
             {[
-              { n:'1', icon:'bxs-copy-alt',  color:'yellow', title:'Copy from AI',  desc:'Ask ChatGPT or any AI to make a quiz. Copy the text output.' },
-              { n:'2', icon:'bx-paste',       color:'blue',   title:'Paste & Parse', desc:'Paste into Recallify. All questions detected automatically.' },
-              { n:'3', icon:'bxs-graduation', color:'green',  title:'Quiz & Score',  desc:'Start the timed quiz, see your score, review every wrong answer.' },
+              { n:'1', icon:'bxs-copy-alt',  color:'yellow', title:'Collect questions',  desc:'Write your own or copy them from notes, a document, or an AI tool.' },
+              { n:'2', icon:'bx-paste',       color:'blue',   title:'Paste and check', desc:'Preview each question and answer before saving the deck.' },
+              { n:'3', icon:'bxs-graduation', color:'green',  title:'Practice missed cards',  desc:'Take a timed round, then revisit the questions you got wrong.' },
             ].map(s => (
               <div key={s.n} className={`step-card sketch-card step-${s.color}`}>
                 <div className="step-badge">{s.n}</div>
@@ -282,7 +282,7 @@ D. Option four
           <div className="section-eyebrow">
             <i className="bx bxs-rocket" /> What's included
           </div>
-          <h2 className="section-title">Everything you need</h2>
+          <h2 className="section-title">Tools for practice</h2>
           <div className="feat-grid">
             {[
               ['bx-collection',     'Up to 7 decks'],
@@ -353,11 +353,15 @@ D. Option four
           filter: blur(70px);
           opacity: 0.35;
           pointer-events: none;
-          animation: heroFadeIn 1s ease 0.3s both;
+          will-change: transform;
         }
-        .blob-yellow { width: 420px; height: 340px; background: var(--yellow); top: -60px; left: -100px; }
-        .blob-pink   { width: 360px; height: 300px; background: var(--pink);   bottom: -40px; right: -80px; }
-        .blob-blue   { width: 300px; height: 260px; background: var(--blue);   top: 50%; left: 60%; transform: translate(-50%,-50%); }
+        .blob-yellow { width: 420px; height: 340px; background: var(--yellow); top: -60px; left: -100px; animation: blobDriftYellow 32s ease-in-out infinite alternate; }
+        .blob-pink   { width: 360px; height: 300px; background: var(--pink);   bottom: -40px; right: -80px; animation: blobDriftPink 38s ease-in-out infinite alternate; }
+        .blob-blue   { width: 300px; height: 260px; background: var(--blue);   top: 50%; left: 60%; animation: blobDriftBlue 42s ease-in-out infinite alternate; }
+        @keyframes blobDriftYellow { from { transform:translate3d(0,0,0); } to { transform:translate3d(18vw,12vh,0); } }
+        @keyframes blobDriftPink { from { transform:translate3d(0,0,0); } to { transform:translate3d(-16vw,-14vh,0); } }
+        @keyframes blobDriftBlue { from { transform:translate3d(-50%,-50%,0); } to { transform:translate3d(calc(-50% - 12vw),calc(-50% + 10vh),0); } }
+        @media (prefers-reduced-motion: reduce) { .hero-blob { animation:none; will-change:auto; } .blob-blue { transform:translate(-50%,-50%); } }
 
         .lnd-hero-inner {
           position: relative;

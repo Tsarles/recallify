@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 const EXAMPLE = `1. What is the capital of France?
@@ -7,8 +7,15 @@ B. Berlin
 C. Paris
 D. Rome
 // correct answer C`;
+const IDENTIFICATION_EXAMPLE = `1. What organelle produces energy for the cell?
+Answer: Mitochondria`;
 
 export default function DeckGuideModal({ onClose }) {
+  const [copyStatus, setCopyStatus] = useState('');
+  const copyExample = async (example) => {
+    try { await navigator.clipboard.writeText(example); setCopyStatus('Copied to clipboard'); }
+    catch { setCopyStatus('Could not copy. Select the example text instead.'); }
+  };
   useEffect(() => {
     const closeOnEscape = (event) => event.key === 'Escape' && onClose();
     document.addEventListener('keydown', closeOnEscape);
@@ -19,17 +26,17 @@ export default function DeckGuideModal({ onClose }) {
     <div className="modal-overlay guide-overlay" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className="deck-guide sketch-card" role="dialog" aria-modal="true" aria-labelledby="deck-guide-title">
         <header className="deck-guide-header">
-          <div><span className="guide-eyebrow">Quick guide</span><h2 id="deck-guide-title">Format quiz text in four steps</h2></div>
+          <div><span className="guide-eyebrow">Formatting guide</span><h2 id="deck-guide-title">Write questions Recallify can read</h2><span className="guide-copy-status" role="status">{copyStatus}</span></div>
           <button type="button" className="modal-close-btn" onClick={onClose} aria-label="Close formatting guide"><i className="bx bx-x" /></button>
         </header>
         <nav className="guide-jumps" aria-label="Guide sections">
-          <a href="#guide-copy">1. Prepare</a><a href="#guide-format">2. Format</a><a href="#guide-types">3. Check</a><a href="#guide-ready">4. Paste</a>
+          <a href="#guide-copy">Start</a><a href="#guide-format">Multiple choice</a><a href="#guide-identification">Identification</a><a href="#guide-ready">Before saving</a>
         </nav>
         <div className="deck-guide-scroll">
-          <section id="guide-copy" className="guide-section"><span className="guide-number">1</span><div><h3>Prepare your questions</h3><p>Copy questions from your notes, document, or an AI tool. Each question should be numbered and multiple-choice questions should include their options.</p></div></section>
-          <section id="guide-format" className="guide-section"><span className="guide-number">2</span><div><h3>Use this exact answer marker</h3><p>Place <code>// correct answer C</code> below the options. Change the letter to match the correct option.</p><pre>{EXAMPLE}</pre><button type="button" className="guide-copy" onClick={() => navigator.clipboard.writeText(EXAMPLE)}><i className="bx bx-copy" /> Copy example</button></div></section>
-          <section id="guide-types" className="guide-section"><span className="guide-number">3</span><div><h3>Run a quick check</h3><ul><li><i className="bx bx-check" /> Options may use <strong>A.</strong> or <strong>A)</strong></li><li><i className="bx bx-check" /> Questions may start with <strong>1.</strong> or <strong>1)</strong></li><li><i className="bx bx-check" /> Identification questions can omit A/B/C/D options</li><li><i className="bx bx-x" /> Do not leave an option or answer marker blank</li></ul></div></section>
-          <section id="guide-ready" className="guide-section guide-finish"><span className="guide-number"><i className="bx bx-flag" /></span><div><h3>Paste, preview, then save</h3><p>Recallify shows a preview before saving, so you can catch formatting mistakes. A/B/C/D labels remain hidden during quizzes unless you enable them.</p><button type="button" className="btn-sketch primary" onClick={onClose}>Got it — create my deck</button></div></section>
+          <section id="guide-copy" className="guide-section"><span className="guide-number">1</span><div><h3>Start with a question</h3><p>Put each question on its own line. Numbering helps keep a long paste easy to check; leave a blank line between questions.</p></div></section>
+          <section id="guide-format" className="guide-section"><span className="guide-number">2</span><div><h3>Multiple choice</h3><p>List at least two options, then write the correct letter on its own line. The letter must match an option.</p><pre>{EXAMPLE}</pre><button type="button" className="guide-copy" onClick={() => copyExample(EXAMPLE)}><i className="bx bx-copy" /> Copy multiple-choice example</button></div></section>
+          <section id="guide-identification" className="guide-section"><span className="guide-number">3</span><div><h3>Identification</h3><p>Leave out the options. Put <code>Answer:</code> directly below the question. During practice, type the answer or reveal it and rate yourself.</p><pre>{IDENTIFICATION_EXAMPLE}</pre><button type="button" className="guide-copy" onClick={() => copyExample(IDENTIFICATION_EXAMPLE)}><i className="bx bx-copy" /> Copy identification example</button></div></section>
+          <section id="guide-ready" className="guide-section guide-finish"><span className="guide-number">4</span><div><h3>Check the preview</h3><p>Make sure every answer appears on the right card before saving. If a question needs work, edit the pasted text and preview it again.</p><button type="button" className="btn-sketch primary" onClick={onClose}>Back to my deck</button></div></section>
         </div>
         <style>{`
           .guide-overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; overflow-y:auto; padding:16px; }
@@ -50,6 +57,7 @@ export default function DeckGuideModal({ onClose }) {
           .guide-section li .bx-x { color:var(--wrong); }
           .guide-section pre { margin:12px 0; padding:14px; overflow-x:auto; border:1.5px solid var(--border); border-radius:9px; background:var(--paper); font:.82rem/1.55 monospace; white-space:pre-wrap; }
           .guide-copy { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border:1.5px solid var(--ink); border-radius:7px; background:#fff; cursor:pointer; font:600 .82rem var(--font-body); }
+          .guide-copy-status:not(:empty) { display:inline-block; margin-top:6px; font-size:.8rem; color:var(--ink-light); }
           .guide-finish { border-bottom:0; }
           .guide-finish .btn-sketch { margin-top:14px; }
           @media (max-width:520px) { .guide-overlay { padding:8px; } .deck-guide { max-height:calc(100dvh - 16px); } .deck-guide-header { padding:20px 50px 14px 18px; } .deck-guide-scroll { padding:4px 18px 18px; } .guide-section { grid-template-columns:32px 1fr; gap:10px; } .guide-number { width:30px; height:30px; } }
