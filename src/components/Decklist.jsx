@@ -490,7 +490,7 @@ export default function Decklist({ onSelectDeck, onAddDeck, onShowToast, userId,
                       <button onClick={() => setSettingsDeck(deck)}><i className="bx bx-slider-alt" /> Quiz settings</button>
                       <button onClick={() => handleShare(deck)}><i className={`bx ${deck.isPublic ? 'bx-lock' : 'bx-share-alt'}`} /> {deck.isPublic ? 'Stop sharing' : 'Share deck'}</button>
                       <button onClick={() => handleArchive(deck.id, deck.title)}><i className="bx bx-archive" /> Archive</button>
-                      <button className="danger" onClick={() => setConfirm(deck.id)}><i className="bx bx-trash" /> Delete</button>
+                      <button className="danger" onClick={(event) => { event.currentTarget.closest('details').open = false; setConfirm(deck.id); }}><i className="bx bx-trash" /> Delete</button>
                     </div>
                   </details>
                 </div>

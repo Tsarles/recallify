@@ -19,7 +19,7 @@ export default function SuggestionModal({ onClose }) {
     );
     gsap.fromTo(cardRef.current,
       { opacity: 0, scale: 0.8, rotate: -5, y: 40 },
-      { opacity: 1, scale: 1, rotate: -1.5, y: 0, duration: 0.45, ease: 'back.out(1.8)' }
+      { opacity: 1, scale: 1, rotate: -0.5, y: 0, duration: 0.45, ease: 'back.out(1.8)' }
     );
   }, []);
 
@@ -58,7 +58,7 @@ export default function SuggestionModal({ onClose }) {
 
   return (
     <div ref={overlayRef} className="modal-overlay sug-overlay" onClick={handleOverlayClick}>
-      <div ref={cardRef} className="sug-note">
+      <div ref={cardRef} className="sug-note" role="dialog" aria-modal="true" aria-labelledby="sug-title">
         {/* Tape strip */}
         <div className="sug-tape" />
         {/* Pin icon instead of emoji */}
@@ -70,7 +70,7 @@ export default function SuggestionModal({ onClose }) {
           <i className="bx bx-x" />
         </button>
 
-        <h3 className="sug-title">
+        <h3 className="sug-title" id="sug-title">
           <i className="bx bx-bulb" /> Got an idea?
         </h3>
         <p className="sug-sub">Drop your suggestion — I read every one!</p>
@@ -85,6 +85,7 @@ export default function SuggestionModal({ onClose }) {
           </div>
         ) : (
           <form className="sug-form" onSubmit={handleSubmit}>
+            <label htmlFor="sug-name" className="sug-field-label">Your name (optional)</label>
             <input
               id="sug-name"
               className="sketch-input"
@@ -92,6 +93,7 @@ export default function SuggestionModal({ onClose }) {
               value={name}
               onChange={e => setName(e.target.value)}
             />
+            <label htmlFor="sug-message" className="sug-field-label">Your suggestion</label>
             <textarea
               id="sug-message"
               className="sketch-textarea"
@@ -126,10 +128,14 @@ export default function SuggestionModal({ onClose }) {
       </div>
 
       <style>{`
-        .sug-overlay { z-index: 1100; }
+        .sug-overlay { z-index: 1100; position:fixed; inset:0; display:flex; align-items:center; justify-content:center; overflow-y:auto; padding:20px; }
         .sug-note {
           position: relative;
           width: min(460px, 92vw);
+          max-height: calc(100dvh - 40px);
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          margin: auto;
           padding: 52px 28px 28px;
           background: var(--sticky-1);
           border-radius: 3px 4px 3px 4px / 4px 3px 4px 3px;
@@ -195,7 +201,9 @@ export default function SuggestionModal({ onClose }) {
           color: var(--ink-light);
           margin-bottom: 16px;
         }
-        .sug-form { display: flex; flex-direction: column; gap: 12px; }
+        .sug-form { display: flex; flex-direction: column; gap: 10px; }
+        .sug-field-label { font-size:.85rem; font-weight:700; color:var(--ink); }
+        @media (max-width:520px) { .sug-overlay { padding:10px; } .sug-note { width:100%; max-height:calc(100dvh - 20px); padding:48px 18px 22px; transform:rotate(0deg) !important; } }
         .sug-error {
           color: var(--wrong); font-size: 0.9rem;
           display: flex; align-items: center; gap: 6px;

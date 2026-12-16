@@ -14,7 +14,7 @@ function InfoModal({ initialPanel, onClose }) {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
 
-  return <div className="modal-overlay" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+  return <div className="modal-overlay info-overlay" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
     <section className="info-book sketch-card" role="dialog" aria-modal="true" aria-labelledby="info-title">
       <aside className="info-book-tabs" aria-label="Information pages">
         <button className={panel === 'about' ? 'active' : ''} onClick={() => setPanel('about')}><i className="bx bx-info-circle" /><span>About</span></button>
@@ -26,21 +26,22 @@ function InfoModal({ initialPanel, onClose }) {
         <div className="info-book-scroll">{panel === 'about' ? <AboutContent /> : <TermsContent />}</div>
       </div>
       <style>{`
-        .info-book { width:min(760px,96vw); height:min(680px,88svh); display:grid; grid-template-columns:112px 1fr; overflow:hidden; background:#fff; }
+        .info-overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; overflow-y:auto; padding:16px; }
+        .info-book { width:min(760px,100%); height:min(680px,calc(100dvh - 32px)); min-height:0; margin:auto; display:grid; grid-template-columns:112px minmax(0,1fr); overflow:hidden; background:#fff; }
         .info-book-tabs { display:flex; flex-direction:column; gap:8px; padding:24px 10px; background:#173f35; }
         .info-book-tabs button { display:grid; justify-items:center; gap:5px; padding:12px 5px; border:1px solid rgba(255,255,255,.28); border-radius:9px; background:transparent; color:#fff; cursor:pointer; font:600 .78rem var(--font-body); }
         .info-book-tabs button i { font-size:1.3rem; }.info-book-tabs button.active { background:var(--yellow); color:var(--ink); border-color:var(--ink); box-shadow:2px 2px 0 var(--ink); }
-        .info-book-page { min-width:0; display:flex; flex-direction:column; position:relative; background-image:linear-gradient(var(--paper-dark) 1px,transparent 1px); background-size:100% 30px; }
+        .info-book-page { min-width:0; min-height:0; display:flex; flex-direction:column; position:relative; background-image:linear-gradient(var(--paper-dark) 1px,transparent 1px); background-size:100% 30px; }
         .info-book-page > header { display:flex; align-items:center; gap:14px; padding:25px 58px 20px 26px; border-bottom:2px solid var(--ink); background:#fff; }
         .info-book-page > header p { color:#246b5a; font:700 .76rem var(--font-display); text-transform:uppercase; letter-spacing:.07em; }.info-book-page > header h2 { font-size:clamp(1.35rem,4vw,1.9rem); }
         .info-icon { width:46px; height:46px; display:grid; place-items:center; flex:0 0 auto; border:2px solid var(--ink); border-radius:12px; background:var(--yellow-bg); box-shadow:3px 3px 0 var(--ink); font-size:1.4rem; }
-        .info-book-scroll { overflow-y:auto; padding:24px 28px 30px; }.info-lead { color:var(--ink-light); font-size:1rem; line-height:1.7; margin-bottom:20px; }
+        .info-book-scroll { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:24px 28px 30px; }.info-lead { color:var(--ink-light); font-size:1rem; line-height:1.7; margin-bottom:20px; }
         .info-version { display:inline-flex; align-items:center; gap:6px; margin-bottom:13px; padding:4px 9px; border:1.5px solid #173f35; border-radius:99px; color:#173f35; font:700 .75rem var(--font-display); background:var(--green-bg); }
         .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }.info-section { padding:15px; border:1.5px solid var(--border); border-radius:11px; background:rgba(255,255,255,.92); }
         .info-section h3 { display:flex; align-items:center; gap:7px; margin-bottom:7px; font-size:1rem; }.info-section p,.info-section li { color:var(--ink-light); font-size:.9rem; line-height:1.55; }
         .info-section ul { display:grid; gap:7px; list-style:none; }.info-section li { display:flex; gap:7px; }.info-section li i { color:#246b5a; margin-top:4px; }.info-wide { grid-column:1 / -1; }
         .info-contact { margin-top:18px; color:var(--ink-faded); font-size:.88rem; }.info-contact a { color:#246b5a; text-decoration:underline; font-weight:700; }
-        @media (max-width:600px) { .info-book { width:100%; height:94svh; grid-template-columns:1fr; grid-template-rows:auto 1fr; }.info-book-tabs { flex-direction:row; padding:9px; }.info-book-tabs button { grid-template-columns:auto auto; align-items:center; justify-items:start; padding:8px 13px; }.info-book-page > header { padding:18px 52px 16px 17px; }.info-book-scroll { padding:18px 17px 24px; }.info-grid { grid-template-columns:1fr; }.info-wide { grid-column:auto; } }
+        @media (max-width:600px) { .info-overlay { padding:8px; } .info-book { width:100%; height:calc(100dvh - 16px); grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }.info-book-tabs { flex-direction:row; padding:9px; }.info-book-tabs button { grid-template-columns:auto auto; align-items:center; justify-items:start; padding:8px 13px; }.info-book-page > header { padding:18px 52px 16px 17px; }.info-book-scroll { padding:18px 17px 24px; }.info-grid { grid-template-columns:1fr; }.info-wide { grid-column:auto; } }
       `}</style>
     </section>
   </div>;
