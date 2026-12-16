@@ -48,7 +48,7 @@ export default function AuthModal({ user, onClose, onChanged, onToast }) {
         if (authError) throw authError;
         if (data.session && data.user) await ensureProfile(data.user);
         if (data.session) {
-          onToast('Account created. Welcome to Recallify V1.2.1.');
+          onToast('Account created. Welcome to Recallify V1.3.0.');
           onClose();
         } else {
           setConfirmationSent(true);
