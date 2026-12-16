@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 const EXAMPLE = `1. What is the capital of France?
 A. London
@@ -14,7 +15,7 @@ export default function DeckGuideModal({ onClose }) {
     return () => document.removeEventListener('keydown', closeOnEscape);
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div className="modal-overlay guide-overlay" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className="deck-guide sketch-card" role="dialog" aria-modal="true" aria-labelledby="deck-guide-title">
         <header className="deck-guide-header">
@@ -54,6 +55,7 @@ export default function DeckGuideModal({ onClose }) {
           @media (max-width:520px) { .guide-overlay { padding:8px; } .deck-guide { max-height:calc(100dvh - 16px); } .deck-guide-header { padding:20px 50px 14px 18px; } .deck-guide-scroll { padding:4px 18px 18px; } .guide-section { grid-template-columns:32px 1fr; gap:10px; } .guide-number { width:30px; height:30px; } }
         `}</style>
       </section>
-    </div>
+    </div>,
+    document.body
   );
 }
