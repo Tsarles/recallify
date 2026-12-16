@@ -126,6 +126,7 @@ export default function Home() {
 
         {view === 'quiz' && activeDeck && (
           <QuizEngine
+            key={`${activeDeck.id}:${quizMode}`}
             deck={activeDeck}
             userId={user?.id}
             mode={quizMode}

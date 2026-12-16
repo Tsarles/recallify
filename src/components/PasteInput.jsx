@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import gsap from 'gsap';
-import { parseQuizText } from '../utils/parser';
+import { parseQuizTextWithErrors } from '../utils/parser';
 import DeckGuideModal from './DeckGuideModal';
 
 const FORMAT_EXAMPLE = `1. What is the capital of France?
@@ -53,7 +53,8 @@ export default function PasteInput({ onCreateDeck }) {
     setError('');
     if (!text.trim()) { setError('Please paste your quiz questions first!'); return; }
     if (!title.trim()) { setError('Give your deck a title!'); return; }
-    const cards = parseQuizText(text);
+    const { cards, errors } = parseQuizTextWithErrors(text);
+    if (errors.length) { setError(errors.join(' ')); return; }
     if (cards.length === 0) { setError("We couldn't find any questions. Open the formatting guide and compare your text with the example."); return; }
     setPreview(cards);
     gsap.fromTo('.preview-panel', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power3.out' });
